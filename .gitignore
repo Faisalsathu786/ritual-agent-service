@@ -1,0 +1,9 @@
+# foundry
+contracts/out/
+contracts/broadcast/
+contracts/cache/
+contracts/lib/forge-std/
+
+# misc
+.DS_Store
+.env*
