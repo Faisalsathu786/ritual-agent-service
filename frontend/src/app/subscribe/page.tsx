@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useState } from 'react';
 import { useAccount, useWriteContract, useReadContract } from 'wagmi';
 import { useSearchParams } from 'next/navigation';
@@ -17,6 +18,14 @@ const PRICES: Record<number, Record<number, string>> = {
 };
 
 export default function SubscribePage() {
+  return (
+    <Suspense fallback={<div className="text-center py-20 text-gray-500">Loading...</div>}>
+      <SubscribeInner />
+    </Suspense>
+  );
+}
+
+function SubscribeInner() {
   const { address, isConnected } = useAccount();
   const params = useSearchParams();
   const initialTier = Number(params.get('tier') || 0);
