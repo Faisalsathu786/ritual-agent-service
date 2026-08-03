@@ -26,7 +26,7 @@ const config = createConfig(
     appDescription: 'Decentralized AI service marketplace',
     appUrl: 'https://ritual-agent-service.vercel.app',
     appIcon: 'https://ritualfoundation.org/favicon.ico',
-    walletConnectProjectId: 'a0b1c2d3e4f5a0b1c2d3e4f5a0b1c2d3', // placeholder
+    walletConnectProjectId: 'e65e0e8ee0b354919610b744401ec152',
     chains: [ritualChain],
     transports: {
       [ritualChain.id]: http(),
