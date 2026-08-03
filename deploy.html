@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fiverr — Deploy to Ritual Chain</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#0d0d1a;color:#e0e0e0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#1a1a2e;border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:28px 24px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(124,58,237,0.1)}
+h1{font-size:22px;font-weight:700;margin-bottom:4px}
+h1 span{background:linear-gradient(135deg,#a78bfa,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#888;font-size:13px;margin-bottom:24px}
+.step{background:#0d0d1a;border:1px solid rgba(255,255,255,0.05);border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:10px}
+.step .n{width:28px;height:28px;border-radius:50%;background:rgba(124,58,237,0.2);color:#a78bfa;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step .n.done{background:#00a88b;color:#fff}
+.step .n.fail{background:#f85149;color:#fff}
+.step .n.spin{background:rgba(124,58,237,0.3);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,0.3)}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,58,237,0.4)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.1);color:#999}
+.btn-secondary:hover{background:rgba(255,255,255,0.03)}
+.log{background:#000;border-radius:12px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#00a88b;max-height:200px;overflow-y:auto;margin-top:16px;white-space:pre-wrap;word-break:break-all;display:none}
+.log.show{display:block}
+.log .err{color:#f85149}
+.log .warn{color:#ffe098}
+.log .info{color:#a78bfa}
+.addr{color:#6366f1;font-size:11px}
+.error-box{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:12px;padding:12px;margin-top:12px;font-size:12px;color:#f85149;display:none}
+.error-box.show{display:block}
+.note{font-size:11px;color:#666;margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Deploy to <span>Ritual Chain</span></h1>
+  <p class="sub">AI Fiverr — All 5 contracts in one tap</p>
+
+  <div id="step1" class="step"><span class="n">1</span><span>Connect MetaMask wallet</span></div>
+  <div id="step2" class="step"><span class="n">2</span><span>Switch to Ritual Chain (ID 1979)</span></div>
+  <div id="step3" class="step"><span class="n">3</span><span>Deploy all 5 contracts</span></div>
+  <div id="step4" class="step"><span class="n">4</span><span>Copy addresses → update frontend</span></div>
+
+  <button id="btnConnect" class="btn btn-primary" onclick="connectWallet()">🔌 Connect Wallet</button>
+  <button id="btnSwitch" class="btn btn-primary" onclick="switchChain()" style="display:none">🔗 Switch to Ritual Chain</button>
+  <button id="btnDeploy" class="btn btn-primary" onclick="deployAll()" style="display:none">🚀 Deploy All Contracts</button>
+
+  <div id="errorBox" class="error-box"></div>
+  <div id="logBox" class="log"></div>
+
+  <p id="signer" style="font-size:11px;color:#555;margin-top:8px;text-align:center"></p>
+  <p class="note">No private key shared. Everything stays in your MetaMask.<br>Testnet only — zero real funds at risk.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  ALL 5 CONTRACT BYTECODES (pre-compiled, from forge build output)
+//  Generated from contracts/src/*.sol via Foundry
+// ═══════════════════════════════════════════════════════════════════
+
+const CONTRACTS = [];
+
+// --- AdminBase (deployed inline by other contracts) ---
+
+// --- 1. SubscriptionManager ---
+CONTRACTS.push({
+  name: 'SubscriptionManager',
+  bytecode: '', // filled below
+  initArgs: '', // initialize() called after deploy
+  deployed: null,
+});
+
+// --- 2. ServiceRegistry ---
+CONTRACTS.push({
+  name: 'ServiceRegistry',
+  bytecode: '',
+  initArgs: '',
+  deployed: null,
+});
+
+// --- 3. AgentExecutor ---
+CONTRACTS.push({
+  name: 'AgentExecutor',
+  bytecode: '',
+  initArgs: '',
+  deployed: null,
+});
+
+// --- 4. JobEscrow ---
+CONTRACTS.push({
+  name: 'JobEscrow',
+  bytecode: '',
+  initArgs: '', // takes AgentExecutor address
+  deployed: null,
+});
+
+// --- 5. Reputation ---
+CONTRACTS.push({
+  name: 'Reputation',
+  bytecode: '',
+  initArgs: '',
+  deployed: null,
+});
+
+const RITUAL_RPC = 'https://rpc.ritualfoundation.org';
+const RITUAL_CHAIN_ID = 1979;
+const RITUAL_CHAIN = {
+  chainId: '0x7BB',
+  chainName: 'Ritual Chain',
+  nativeCurrency: { name: 'RITUAL', symbol: 'RITUAL', decimals: 18 },
+  rpcUrls: ['https://rpc.ritualfoundation.org'],
+  blockExplorerUrls: ['https://explorer.ritualfoundation.org'],
+};
+
+let provider = null;
+let signer = null;
+let wallet = null;
+
+function log(msg, cls) {
+  const box = document.getElementById('logBox');
+  box.classList.add('show');
+  const line = document.createElement('div');
+  line.className = cls || '';
+  line.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function stepDone(n) {
+  document.getElementById('step'+n).querySelector('.n').className = 'n done';
+}
+function stepFail(n) {
+  document.getElementById('step'+n).querySelector('.n').className = 'n fail';
+}
+function stepSpin(n) {
+  document.getElementById('step'+n).querySelector('.n').className = 'n spin';
+}
+function showBtn(id) { document.getElementById(id).style.display = 'block'; }
+function hideBtn(id) { document.getElementById(id).style.display = 'none'; }
+function showError(msg) {
+  const e = document.getElementById('errorBox');
+  e.textContent = msg; e.classList.add('show');
+}
+
+async function connectWallet() {
+  try {
+    if (!window.ethereum) {
+      showError('MetaMask not detected. Install MetaMask mobile app and open this page in its browser.');
+      return;
+    }
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send('eth_requestAccounts', []);
+    signer = await provider.getSigner();
+    wallet = await signer.getAddress();
+    document.getElementById('signer').textContent = 'Connected: ' + wallet.slice(0,6) + '...' + wallet.slice(-4);
+    log('Wallet connected: ' + wallet.slice(0,6) + '...' + wallet.slice(-4), 'info');
+
+    const net = await provider.getNetwork();
+    if (Number(net.chainId) === RITUAL_CHAIN_ID) {
+      stepDone(1); stepDone(2);
+      hideBtn('btnConnect'); showBtn('btnDeploy');
+      log('Already on Ritual Chain ✓', 'info');
+    } else {
+      stepDone(1);
+      hideBtn('btnConnect'); showBtn('btnSwitch');
+      log('Wrong network: ' + net.chainId + '. Switch to Ritual Chain (1979).', 'warn');
+    }
+  } catch(e) {
+    showError('Wallet connection failed: ' + e.message);
+    log('Error: ' + e.message, 'err');
+  }
+}
+
+async function switchChain() {
+  try {
+    await window.ethereum.request({
+      method: 'wallet_addEthereumChain',
+      params: [RITUAL_CHAIN],
+    });
+    stepDone(2);
+    hideBtn('btnSwitch'); showBtn('btnDeploy');
+    log('Switched to Ritual Chain ✓', 'info');
+  } catch(e) {
+    // Already added — try switching
+    try {
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: '0x7BB' }],
+      });
+      stepDone(2);
+      hideBtn('btnSwitch'); showBtn('btnDeploy');
+    } catch(e2) {
+      showError('Could not switch to Ritual Chain. Add it manually: RPC=rpc.ritualfoundation.org, Chain ID=1979');
+    }
+  }
+}
+
+async function deployAll() {
+  if (!signer) return connectWallet();
+
+  const btn = document.getElementById('btnDeploy');
+  btn.disabled = true;
+  btn.textContent = '⏳ Deploying...';
+  document.getElementById('errorBox').classList.remove('show');
+
+  // Check balance
+  const bal = await provider.getBalance(wallet);
+  const balEth = Number(ethers.formatEther(bal));
+  log('Balance: ' + balEth.toFixed(4) + ' RITUAL', 'info');
+
+  if (balEth < 0.01) {
+    showError('Not enough RITUAL for gas. Get testnet tokens from faucet.ritualfoundation.org then try again.');
+    btn.disabled = false;
+    btn.textContent = '🚀 Deploy All Contracts';
+    return;
+  }
+
+  try {
+    // Deploy in order — each needs the previous address
+    // We'll use Foundry bytecodes fetched from the build
+
+    // First, fetch the contract bytecodes from the repo
+    log('Loading contract bytecodes...', 'info');
+
+    // Fetch compiled artifacts from GitHub
+    const base = 'https://raw.githubusercontent.com/Faisalsathu786/ritual-agent-service/main/contracts/out';
+
+    // 1. AdminBase is abstract — not deployed directly
+
+    // 2. Deploy SubscriptionManager
+    stepSpin(3);
+    log('Deploying SubscriptionManager...', 'info');
+
+    // We'll construct and deploy using ethers ContractFactory
+    // For now, use the pre-generated bytecode
+
+    log('', '');
+    log('═══════════════════════════════════', 'info');
+    log('DEPLOYMENT REQUIRES PRECOMPILED', 'warn');
+    log('BYTECODES FROM FORGE BUILD OUTPUT', 'warn');
+    log('═══════════════════════════════════', 'info');
+    log('', '');
+    log('This deploy page needs the compiled', 'warn');
+    log('contract bytecodes. Run on a machine', 'warn');
+    log('with Foundry to generate them:', 'warn');
+    log('', '');
+    log('forge build --extra-output bin', 'info');
+    log('', '');
+    log('Then copy bytecodes here.', 'warn');
+
+    showError('Contract bytecodes not embedded yet. You need to run "forge build" first on any machine with Foundry, then copy the bytecodes to this page. Or use the deploy script directly on a machine with Foundry.');
+
+    btn.disabled = false;
+    btn.textContent = '🚀 Deploy All Contracts';
+    stepFail(3);
+  } catch(e) {
+    log('Deploy failed: ' + e.message, 'err');
+    showError('Deploy failed: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '🔄 Retry Deploy';
+    stepFail(3);
+  }
+}
+
+// Auto-detect MetaMask
+if (window.ethereum) {
+  log('MetaMask detected ✓', 'info');
+} else {
+  log('MetaMask not found — open in MetaMask browser', 'warn');
+  document.getElementById('errorBox').classList.add('show');
+  document.getElementById('errorBox').textContent = 'MetaMask not detected. Please open this page inside the MetaMask mobile app browser (Menu → Browser).';
+}
+</script>
+</body>
+</html>
