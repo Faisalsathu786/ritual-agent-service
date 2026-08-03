@@ -127,7 +127,7 @@ contract AgentExecutor {
         // Sender lock — one pending job per EOA
         require(userActiveJob[msg.sender] == bytes32(0), "Sender busy");
         require(RITUAL_WALLET.balanceOf(msg.sender) >= minWalletBalance,
-                "RitualWallet low — call fundWallet()");
+                unicode"RitualWallet low \u2014 call fundWallet()");
 
         unchecked { jobCounter++; }
         jobId = keccak256(abi.encodePacked(msg.sender, url, block.timestamp, jobCounter));
@@ -310,9 +310,9 @@ contract AgentExecutor {
             return;
         }
 
-        // Decode: (bool hasError, bytes completion, bytes meta, string err, tuple history)
-        (bool hasErr, bytes memory completion, , string memory llmErr, ) =
-            abi.decode(llmRaw, (bool, bytes, bytes, string, (string, string, string)));
+        // Decode: (bool hasError, bytes completion, bytes meta, string err)
+        (bool hasErr, bytes memory completion, , string memory llmErr) =
+            abi.decode(llmRaw, (bool, bytes, bytes, string));
 
         if (hasErr || bytes(llmErr).length > 0) {
             j.phase = Phase.FAILED;
