@@ -29,8 +29,9 @@ function StatusBadge({ status }: { status: number }) {
 export default function DashboardPage() {
   const { address, isConnected } = useAccount();
 
-  const sub = useSubscription();
-  const subData = sub.data as any;
+  const subHook = useSubscription();
+  const subData = subHook.data as any;
+  const isWhitelisted = subHook.isWhitelisted;
   const wallet = useWalletStatus();
   const walletData = wallet.data as any;
   const jobCountQuery = useJobCount();
@@ -96,7 +97,7 @@ export default function DashboardPage() {
     );
   }
 
-  if (!active) {
+  if (!active && !isWhitelisted) {
     return (
       <div className="max-w-xl mx-auto text-center py-20">
         <div className="text-5xl mb-4">🔒</div>
@@ -119,15 +120,18 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <p className="text-gray-400 text-sm">
-            {TIER_LABELS[tier ?? 0]} tier · {endDate?.toLocaleDateString()}
+            {isWhitelisted ? '⭐ Admin — unlimited access' : (TIER_LABELS[tier ?? 0] + ' tier · ' + (endDate?.toLocaleDateString() || ''))}
           </p>
         </div>
         <div className="flex items-center gap-4">
+          {isWhitelisted && (
+            <span className="text-xs px-3 py-1 rounded-full bg-yellow-600/20 text-yellow-400 border border-yellow-600/30 font-semibold">
+              ⭐ ADMIN
+            </span>
+          )}
           <div className="text-sm">
             <span className="text-gray-500">Tasks today: </span>
-            <span className={tasksUsed >= dailyLimit ? 'text-red-400' : 'text-purple-300'}>
-              {tasksUsed}/{dailyLimit === 0 ? '∞' : dailyLimit}
-            </span>
+            <span className="text-purple-300">{isWhitelisted ? '∞' : (tasksUsed + '/' + (dailyLimit === 0 ? '∞' : dailyLimit))}</span>
           </div>
           <div className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full ${
             walletData?.[2] ? 'bg-accent-green/10 text-accent-green' : 'bg-yellow-600/10 text-yellow-400'

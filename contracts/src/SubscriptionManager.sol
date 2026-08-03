@@ -26,12 +26,14 @@ contract SubscriptionManager is AdminBase {
 
     mapping(address => Subscription) public subscriptions;
     mapping(Tier => mapping(Cycle => uint256)) public pricing;
+    mapping(address => bool) public whitelist; // free access, unlimited tasks
 
     event Subscribed(address indexed user, Tier tier, Cycle cycle, uint256 price);
     event SubscriptionRenewed(address indexed user);
     event RenewalFailed(address indexed user);
     event PricingUpdated(Tier tier, Cycle cycle, uint256 price);
     event FeeWithdrawn(address indexed to, uint256 amount);
+    event WhitelistUpdated(address indexed user, bool granted);
 
     constructor() {}
 
@@ -77,6 +79,12 @@ contract SubscriptionManager is AdminBase {
     }
 
     function requestService(string calldata question) external whenNotPaused {
+        // Whitelisted users get free unlimited access
+        if (whitelist[msg.sender]) {
+            emit ServiceRequested(msg.sender, question, Tier.PREMIUM);
+            return;
+        }
+
         Subscription storage sub = subscriptions[msg.sender];
         require(sub.active, "No active sub");
         require(block.timestamp < sub.endTime, "Expired");
@@ -129,6 +137,15 @@ contract SubscriptionManager is AdminBase {
         (bool ok,) = to.call{value: fees}("");
         require(ok, "Transfer failed");
         emit FeeWithdrawn(to, fees);
+    }
+
+    function setWhitelist(address user, bool granted) external onlyOwner {
+        whitelist[user] = granted;
+        emit WhitelistUpdated(user, granted);
+    }
+
+    function isWhitelisted(address user) external view returns (bool) {
+        return whitelist[user];
     }
 
     // ─── Internal ────────────────────────────────────

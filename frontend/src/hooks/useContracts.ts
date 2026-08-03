@@ -29,13 +29,30 @@ export const SERVICE_TYPES = [
 // ── useSubscription — reads user's subscription state ──
 export function useSubscription() {
   const { address } = useAccount();
-  return useReadContract({
+  const sub = useReadContract({
     address: ADDRESSES.SubscriptionManager as `0x${string}`,
     abi: ABIS.SubscriptionManager,
     functionName: 'getUserSub',
     args: address ? [address] : undefined,
     query: { enabled: !!address, refetchInterval: 15_000 },
   });
+  // Check whitelist status
+  const wl = useReadContract({
+    address: ADDRESSES.SubscriptionManager as `0x${string}`,
+    abi: ABIS.SubscriptionManager,
+    functionName: 'isWhitelisted',
+    args: address ? [address] : undefined,
+    query: { enabled: !!address, refetchInterval: 15_000 },
+  });
+  // If whitelisted, treat as active premium with unlimited
+  const isWl = wl.data as boolean;
+  return {
+    data: isWl
+      ? { user: address, tier: 2, startTime: 0n, endTime: 9999999999n, tasksUsed: 0, dailyLimit: 999999n, active: true, _whitelisted: true }
+      : (sub.data as any),
+    isWhitelisted: isWl,
+    refetch: sub.refetch,
+  };
 }
 
 // ── usePricing — read all tier/cycle prices ──
