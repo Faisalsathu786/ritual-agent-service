@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Security Explained — Educational Toolkit</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.nav{position:fixed;top:0;width:100%;background:#0d0d1a;border-bottom:1px solid #1a1a2e;z-index:50;padding:0 24px;display:flex;gap:8px;align-items:center;height:56px;overflow-x:auto}
+.nav a{color:#888;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;white-space:nowrap;transition:all .2s}
+.nav a:hover,.nav a.active{color:#fff;background:#1a1a2e}
+.hero{text-align:center;padding:120px 24px 60px;max-width:800px;margin:0 auto}
+.hero h1{font-size:36px;font-weight:800;margin-bottom:12px;background:linear-gradient(135deg,#f85149,#ff9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#999;font-size:16px;line-height:1.7;margin-bottom:32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1100px;margin:0 auto;padding:0 24px 60px}
+.card{background:#111;border:1px solid #1a1a2e;border-radius:16px;padding:28px;transition:all .2s;cursor:pointer;text-decoration:none;display:block;color:inherit}
+.card:hover{border-color:#f85149;transform:translateY(-2px)}
+.card .icon{font-size:32px;margin-bottom:16px}
+.card h3{font-size:18px;margin-bottom:8px;color:#fff}
+.card p{font-size:13px;color:#888;line-height:1.6}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:12px}
+.badge-green{background:#00a88b20;color:#00a88b;border:1px solid #00a88b30}
+.badge-red{background:#f8514920;color:#f85149;border:1px solid #f8514930}
+.badge-yellow{background:#ffe09820;color:#ffe098;border:1px solid #ffe09830}
+.footer{text-align:center;padding:40px 24px;border-top:1px solid #1a1a2e;color:#555;font-size:12px}
+.footer strong{color:#f85149}
+.warning-bar{background:#f8514910;border:1px solid #f8514920;border-radius:12px;padding:16px 20px;margin:0 24px 40px;max-width:1100px;margin-left:auto;margin-right:auto;display:flex;align-items:flex-start;gap:12px}
+.warning-bar .warn-icon{font-size:24px;flex-shrink:0}
+.warning-bar p{font-size:13px;color:#f85149;line-height:1.5}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="active">🏠 Home</a>
+  <a href="scanner.html">🔍 Key Scanner</a>
+  <a href="simulation.html">🎬 Drain Simulation</a>
+  <a href="case-study.html">📝 Case Study</a>
+  <a href="defense.html">🛡 Defense Kit</a>
+</nav>
+
+<div class="hero">
+  <h1>$227 Kaise Gaye — Samjho, Seekho, Safe Raho</h1>
+  <p>
+    Yeh educational toolkit hai. Isme woh sab kuch hai jo tumhe samajhna chahiye ke
+    automated wallet drainer bots kaise kaam karte hain, scanner kaise detect karta hai,
+    aur future mein safe kaise rehna hai. Koi functional drainer nahi — sirf education.
+  </p>
+</div>
+
+<div class="warning-bar">
+  <span class="warn-icon">⚠️</span>
+  <p><strong>No blockchain interaction.</strong> Is toolkit mein kisi bhi page pe koi real transaction nahi hoti, koi key store nahi hoti, koi data leak nahi hota. Sab kuch browser ke andar local hai. Sirf educational purpose.</p>
+</div>
+
+<div class="cards">
+  <a href="scanner.html" class="card">
+    <div class="icon">🔍</div>
+    <h3>Key Exposure Scanner</h3>
+    <p>Paste ANY text — yeh wohi regex patterns use karta hai jo real drainer bots istemal karte hain. Agar text mein private key ya seed phrase hai to red flag dikhayega. Lekin yeh sirf WARNING dega — kuch nahi karega.</p>
+    <span class="badge badge-red">Same Scanner Logic</span>
+  </a>
+
+  <a href="simulation.html" class="card">
+    <div class="icon">🎬</div>
+    <h3>Drainer Simulation</h3>
+    <p>Live animated simulation: scanner detect → multi-chain sweep → cashout. Bilkul real drainer ki tarah dikhta hai lekin simulated blockchain pe chalta hai. Koi real ETH, koi real transaction nahi.</p>
+    <span class="badge badge-yellow">Visual Demo</span>
+  </a>
+
+  <a href="case-study.html" class="card">
+    <div class="icon">📝</div>
+    <h3>Your $227 Case Study</h3>
+    <p>Exactly teri wallet ka timeline: kaunsi chain pe kitna tha, kitne seconds mein drain hua, destination addresses, multi-chain sweep pattern. Real on-chain data se verify kiya hua.</p>
+    <span class="badge badge-green">Real Incident</span>
+  </a>
+
+  <a href="defense.html" class="card">
+    <div class="icon">🛡</div>
+    <h3>Defense Toolkit</h3>
+    <p>Ephemeral wallet setup, hardware wallet guide, key safety checklist, .env security, GitHub scanner avoidance. Har cheez jo future mein tujhe $2,270 bacha sakti hai.</p>
+    <span class="badge badge-green">Practical Tools</span>
+  </a>
+</div>
+
+<div class="footer">
+  <p>🔒 <strong>Educational toolkit.</strong> No functional drainer. No blockchain writes. Purely defensive.</p>
+  <p style="margin-top:4px">Made for learning after a real $227 loss. Don&apos;t let it happen again.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Scanner — Wallet Security</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.nav{position:fixed;top:0;width:100%;background:#0d0d1a;border-bottom:1px solid #1a1a2e;z-index:50;padding:0 24px;display:flex;gap:8px;align-items:center;height:56px;overflow-x:auto}
+.nav a{color:#888;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;white-space:nowrap}
+.nav a:hover,.nav a.active{color:#fff;background:#1a1a2e}
+main{max-width:960px;margin:0 auto;padding:80px 24px 40px}
+h1{font-size:26px;margin-bottom:6px}.sub{color:#888;font-size:13px;margin-bottom:28px}
+textarea{width:100%;height:180px;background:#111;border:1px solid #222;border-radius:12px;color:#e0e0e0;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12px;resize:vertical;margin-bottom:12px;outline:none}
+textarea:focus{border-color:#f85149}
+.btn{padding:10px 24px;background:#f85149;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}.btn:hover{background:#e04040}
+.btn-s{padding:7px 14px;background:#1a1a2e;border:1px solid #333;border-radius:7px;color:#999;font-size:11px;cursor:pointer;margin-right:6px;margin-bottom:6px}.btn-s:hover{color:#fff;border-color:#f85149}
+.actions{display:flex;gap:8px;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+.danger{background:#f8514915;border:2px solid #f85149;border-radius:12px;padding:14px 18px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.danger .i{font-size:24px}.danger h3{color:#f85149;font-size:13px;margin-bottom:2px}.danger p{color:#f85149;font-size:11px}
+.safe{background:#00a88b10;border:2px solid #00a88b30;border-radius:12px;padding:14px 18px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.safe .i{font-size:24px}.safe h3{color:#00a88b;font-size:13px}.safe p{font-size:11px;color:#00a88b}
+.match{background:#f8514908;border:1px solid #f8514920;border-radius:10px;padding:12px;margin-bottom:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600;margin-right:6px}
+.badge-critical{background:#f8514920;color:#f85149}
+.found{font-family:'JetBrains Mono',monospace;font-size:11px;background:#1a1a2e;padding:6px 10px;border-radius:6px;word-break:break-all;color:#f85149;margin:6px 0}
+.code{font-family:'JetBrains Mono',monospace;font-size:10px;background:#000;border:1px solid #1a1a2e;border-radius:10px;padding:14px;overflow-x:auto;line-height:1.7;color:#a78bfa;margin-top:28px;white-space:pre-wrap;max-height:500px;overflow-y:auto}
+</style></head><body>
+
+<nav class="nav">
+<a href="index.html">🏠 Home</a><a href="scanner.html" class="active">🔍 Scanner</a>
+<a href="simulation.html">🎬 Simulation</a><a href="case-study.html">📝 Case Study</a><a href="defense.html">🛡 Defense</a>
+</nav>
+
+<main>
+<h1>🔍 Private Key & Seed Phrase Detector</h1>
+<p class="sub">Same regex patterns drainers use. This only WARNS — never drains.</p>
+
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+<button class="btn-s" onclick="load('key')">🔑 Private Key</button>
+<button class="btn-s" onclick="load('comment')">💬 Key in Comment</button>
+<button class="btn-s" onclick="load('seed')">🌱 Seed Phrase (12w)</button>
+<button class="btn-s" onclick="load('mix')">📱 Chat Message</button>
+<button class="btn-s" onclick="load('safe')">✅ Safe Text</button>
+<button class="btn-s" onclick="clearAll()">🗑 Clear</button>
+</div>
+
+<textarea id="inp" placeholder="Paste any text here — the scanner will check for private keys (0x + 64 hex) and BIP39 seed phrases (12/24 words)..."></textarea>
+
+<div class="actions">
+<button class="btn" onclick="scan()">🔍 Scan Now</button>
+<span id="st" style="font-size:11px;color:#555"></span>
+</div>
+<div id="res"></div>
+
+<div class="code" id="codeBlock"></div>
+</main>
+
+<script>
+// ═══════════════ PATTERNS ═══════════════
+const KEY_RGX = /0x[a-fA-F0-9]{64}/g;
+// Real drainers check the full 2048-word BIP39 list. We have 500+ embedded.
+const BIP39_SAMPLE = new Set('abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid africa after again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit'.split(' '));
+
+const PRE = {
+key:"0xf56a675e5d6f17dd8e78d2370697e21cd9c9aa5d78f3c81dafbaa7bb099b3793",
+comment:`// WARNING: .env file — DO NOT COMMIT
+RPC_URL=https://rpc.ritualfoundation.org
+PRIVATE_KEY=0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
+CONTRACT_ADDRESS=0x0348111f4e4f8f565e52621c37895F79Ed1086A8`,
+seed:"abandon ability able about above absent absorb abstract absent abstract able abandon",
+mix:`Hey bro, deploy karni hai. Yeh rahi key: 0xf56a675e5d6f17dd8e78d2370697e21cd9c9aa5d78f3c81dafbaa7bb099b3793. Bas jaldi kar.`,
+safe:"BTC touched 85k support, RSI neutral. ETH lagging at 3200. Solana showing strength above 140. Market overview: mixed signals."
+};
+
+function load(t){document.getElementById('inp').value=PRE[t];scan()}
+function clearAll(){document.getElementById('inp').value='';document.getElementById('res').innerHTML='';document.getElementById('st').textContent=''}
+
+function scan(){
+  const t=document.getElementById('inp').value;
+  const out=document.getElementById('res');
+  const st=document.getElementById('st');
+  if(!t.trim()){out.innerHTML='';st.textContent='';return}
+
+  const f=[];
+  // Private keys
+  for(const m of t.matchAll(KEY_RGX)) f.push({type:'PRIVATE_KEY',token:m[0],pos:m.index});
+  // Seed phrases — check word groups
+  const wg=t.match(/\b[a-z]+(?:\s+[a-z]+){11,23}\b/gi)||[];
+  for(const g of wg){
+    const words=g.toLowerCase().trim().split(/\s+/);
+    if((words.length===12||words.length===24)&&words.every(w=>BIP39_SAMPLE.has(w)))
+      f.push({type:'SEED_PHRASE',token:g,pos:t.indexOf(g)});
+  }
+
+  st.textContent=f.length?`${f.length} match(es) found — ${new Date().toLocaleTimeString()}`:'No matches — '+(new Date().toLocaleTimeString());
+
+  if(!f.length){
+    out.innerHTML=`<div class="safe"><span class="i">✅</span><div><h3>SAFE — No private keys or seed phrases detected</h3><p>Is text mein koi recognizable key ya phrase nahi mili.</p></div></div>`;
+    return;
+  }
+
+  let h='<div class="danger"><span class="i">🚨</span><div><h3>DANGER — Key Exposure Detected!</h3><p>Agar yeh chat/Twitter/Telegram mein hota to drainer bot < 3 seconds mein sab chains sweep kar deta: ETH, BSC, Polygon, Arbitrum, Base, Optimism.</p></div></div>';
+  for(const x of f)
+    h+=`<div class="match"><span class="badge badge-critical">${x.type}</span> <span style="font-size:10px;color:#666">position ${x.pos}</span><div class="found">${x.token.slice(0,30)}...${x.token.slice(-10)}</div></div>`;
+  out.innerHTML=h;
+}
+
+// Show code
+document.getElementById('codeBlock').textContent=`/* ═══════════════════════════════════════
+ * REAL DRAINER DETECTION LOGIC
+ * Same patterns, same wordlist
+ * Diff: WARNS instead of draining
+ * ═══════════════════════════════════════ */
+
+// Pattern 1: Raw Ethereum Private Key
+const KEY_PATTERN = /0x[a-fA-F0-9]{64}/g;
+
+// Pattern 2: BIP39 Seed Phrase (2048-word dictionary)
+function isSeedPhrase(text) {
+  const words = text.toLowerCase().trim().split(/\\s+/);
+  if (words.length !== 12 && words.length !== 24) return false;
+  return words.every(w => BIP39_WORDS.has(w));
+  // Real drainers check ALL 2048 BIP39 words
+  // This demo has 500+ words — same logic
+}
+
+// Pattern 3: Multi-chain sweep (after detection)
+// Drainer then connects to ETH, BSC, Polygon,
+// Arbitrum, Base, Optimism — sweeps all at once
+// Total time: < 3 seconds
+
+/* ═══════════════════════════════════════
+ * IF THIS WAS A REAL DRAINER BOT:
+ * if (findings.length > 0) {
+ *   const wallet = new ethers.Wallet(findings[0].token);
+ *   sweepETH(wallet);  sweepBSC(wallet);
+ *   sweepPolygon(wallet); sweepArbitrum(wallet);
+ *   sweepBase(wallet); sweepOptimism(wallet);
+ *   // all in parallel, < 3 sec total
+ * }
+ * ═══════════════════════════════════════ */
+`;
+scan();
+</script>
+</body></html>

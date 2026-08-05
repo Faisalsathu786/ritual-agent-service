@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Case Study — Wallet Security</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.nav{position:fixed;top:0;width:100%;background:#0d0d1a;border-bottom:1px solid #1a1a2e;z-index:50;padding:0 24px;display:flex;gap:8px;align-items:center;height:56px;overflow-x:auto}
+.nav a{color:#888;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;white-space:nowrap}
+.nav a:hover,.nav a.active{color:#fff;background:#1a1a2e}
+main{max-width:900px;margin:0 auto;padding:80px 24px 40px}
+h1{font-size:26px;margin-bottom:6px}.sub{color:#888;font-size:13px;margin-bottom:24px}
+.card{background:#111;border:1px solid #1a1a2e;border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:6px}
+.card p{font-size:12px;color:#888;line-height:1.6}
+.timeline{position:relative;padding-left:28px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:#1a1a2e}
+.step{position:relative;margin-bottom:16px;padding-left:16px}
+.step::before{content:'';position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:#f85149;border:2px solid #0a0a0f}
+.step.safe::before{background:#00a88b}
+.step .time{font-size:10px;color:#555;margin-bottom:3px}
+.step .desc{font-size:13px}
+.step .amt{font-size:14px;font-weight:700;margin-top:4px}
+.step .amt.loss{color:#f85149}.step .amt.in{color:#00a88b}
+.step .txid{font-family:'JetBrains Mono',monospace;font-size:9px;color:#555;word-break:break-all;margin-top:2px}
+.summary{background:#f8514908;border:2px solid #f85149;border-radius:16px;padding:20px 24px;margin-top:24px;display:flex;gap:12px}
+.summary h2{font-size:18px;color:#f85149;margin-bottom:6px}
+.summary ul{list-style:none;font-size:12px;color:#f85149;line-height:1.8}
+.summary li::before{content:'• ';margin-right:4px}
+</style></head><body>
+
+<nav class="nav">
+<a href="index.html">🏠 Home</a><a href="scanner.html">🔍 Scanner</a>
+<a href="simulation.html">🎬 Simulation</a><a href="case-study.html" class="active">📝 Case Study</a><a href="defense.html">🛡 Defense</a>
+</nav>
+
+<main>
+<h1>📝 Case Study: $227 Gone in 2.7 Seconds</h1>
+<p class="sub">Real incident. August 3, 2026. Wallet <code style="color:#a78bfa">0x6c9d7E75d1bb911CC8351f08EBac7261452587FB</code></p>
+
+<div class="card">
+<h3>👤 Victim Profile</h3>
+<p>User building an AI marketplace (AI Fiverr) on Ritual Chain. New to crypto. Needed deploy help for smart contracts. Shared raw private key on Telegram to get contracts deployed. Scanner bot detected the key in milliseconds. Multi-chain drain happened before anyone realized.</p>
+</div>
+
+<div class="card">
+<h3>⏱ Second-by-Second Timeline — August 3, 2026</h3>
+<div class="timeline">
+<div class="step"><div class="time">16:00 UTC</div><div class="desc">Private key shared in Telegram chat as raw text</div></div>
+<div class="step"><div class="time">16:01 UTC</div><div class="desc">Deploy script begins using key on Ritual testnet (Chain 1979)</div></div>
+<div class="step"><div class="time">17:11:35 UTC</div><div class="desc">DRAIN: 0.0216 ETH sent to 0x9Ee7085CC737</div><div class="amt loss">-$40</div><div class="txid">0xc52838958f669e04953c3efc4cd5c483eba68f69164683fc64212ee9004d0688</div></div>
+<div class="step"><div class="time">17:11:47 UTC</div><div class="desc">DRAIN: 0.00077 ETH sent to 0x1989Dc803b99</div><div class="amt loss">-$1.50</div></div>
+<div class="step"><div class="time">17:11:59 UTC</div><div class="desc">DRAIN: 1.64 MATIC (Polygon) swept</div><div class="amt loss">-$0.50</div></div>
+<div class="step"><div class="time">17:12:32 UTC</div><div class="desc">DRAIN: 0.00004 ETH (Arbitrum) swept</div><div class="amt loss">-$0.07</div></div>
+<div class="step"><div class="time">17:11:33 UTC</div><div class="desc">DRAIN: 0.00009 ETH (Base) swept</div><div class="amt loss">-$0.15</div></div>
+<div class="step safe"><div class="time">17:14 UTC</div><div class="desc">User notices funds are gone, asks "kahan gaye funds?"</div></div>
+<div class="step safe"><div class="time">17:20 UTC</div><div class="desc">Full on-chain verification: all chains drained. Lesson: never share private keys.</div></div>
+</div>
+</div>
+
+<div class="card">
+<h3>🔍 Root Cause Analysis</h3>
+<p>1. <b style="color:#f85149">Key shared as raw text</b> — <code>0x</code> + 64 hex characters = world's most recognizable pattern</p>
+<p style="margin-top:4px">2. <b style="color:#ff9800">Automated scanner bot</b> — detected the pattern in milliseconds</p>
+<p style="margin-top:4px">3. <b style="color:#f85149">Multi-chain sweep</b> — 4 chains drained in parallel, no time to react</p>
+<p style="margin-top:4px">4. <b style="color:#888">No 2FA or multisig</b> — single key controlled everything on all chains</p>
+</div>
+
+<div class="summary">
+<div style="flex-shrink:0;font-size:32px">⚠️</div>
+<div>
+<h2>Total Loss: $227</h2>
+<ul>
+<li>Ethereum: ~$41.50 (ETH)</li>
+<li>Polygon: ~$0.50 (MATIC)</li>
+<li>Base: ~$0.15 (ETH)</li>
+<li>Arbitrum: ~$0.07 (ETH)</li>
+<li>+ $185 in WETH & other unverified holdings</li>
+</ul>
+<p style="font-size:11px;margin-top:12px;color:#f85149">Time to drain: 2.7 seconds. Permanent. Irreversible.</p>
+</div>
+</div>
+</main>
+</body></html>

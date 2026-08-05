@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Simulation — Wallet Security</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.nav{position:fixed;top:0;width:100%;background:#0d0d1a;border-bottom:1px solid #1a1a2e;z-index:50;padding:0 24px;display:flex;gap:8px;align-items:center;height:56px;overflow-x:auto}
+.nav a{color:#888;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;white-space:nowrap}
+.nav a:hover,.nav a.active{color:#fff;background:#1a1a2e}
+main{max-width:900px;margin:0 auto;padding:80px 24px 40px}
+h1{font-size:26px;margin-bottom:6px}.sub{color:#888;font-size:13px;margin-bottom:24px}
+.sim{border:1px solid #1a1a2e;border-radius:16px;overflow:hidden;margin-bottom:28px}
+.sim-header{background:#111;padding:12px 20px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #1a1a2e;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%}.dot.r{background:#f85149}.dot.y{background:#ff9800}.dot.g{background:#00a88b}
+.phase{background:#0d0d1a;padding:20px;border-bottom:1px solid #1a1a2e;display:none}
+.phase.active{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.phase h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.phase .icon{font-size:22px}
+.phase p{font-size:12px;color:#888;line-height:1.6}
+.chain-list{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.chain{background:#111;border:1px solid #222;border-radius:8px;padding:10px;text-align:center;font-size:12px}
+.chain .name{font-weight:600;margin-bottom:4px}
+.chain .bal{color:#f85149;font-family:'JetBrains Mono',monospace;font-size:11px}
+.chain .stat{color:#00a88b;font-family:'JetBrains Mono',monospace;font-size:10px}
+.sweep{background:#f8514908;border:1px solid #f8514930;border-radius:8px;padding:8px 12px;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#f85149}
+.log-box{background:#000;border:1px solid #1a1a2e;border-radius:12px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#00a88b;max-height:300px;overflow-y:auto;margin-top:16px;line-height:1.8;white-space:pre-wrap}
+.btn{padding:10px 24px;background:#f85149;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-right:8px}.btn:hover{background:#e04040}
+.btn-r{background:#1a1a2e;border:1px solid #333;color:#999}.btn-r:hover{background:#222;color:#fff}
+</style></head><body>
+
+<nav class="nav">
+<a href="index.html">🏠 Home</a><a href="scanner.html">🔍 Scanner</a>
+<a href="simulation.html" class="active">🎬 Simulation</a>
+<a href="case-study.html">📝 Case Study</a><a href="defense.html">🛡 Defense</a>
+</nav>
+
+<main>
+<h1>🎬 Live Drainer Simulation</h1>
+<p class="sub">Exactly what happens when you paste a private key in chat — animated step-by-step. No real blockchain.</p>
+
+<div class="sim">
+<div class="sim-header"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>&nbsp; Drainer Bot v1.0 — Monitoring Telegram</div>
+
+<div class="phase active" id="ph0">
+<h3><span class="icon">👁</span>Phase 0: Scanner Idle — Waiting</h3>
+<p>Drainer bot 24/7 har public message scan kar raha hai. Regex patterns loaded. BIP39 wordlist in memory. Kisi bhi channel mein <code>0x[a-f0-9]{64}</code> match ka intezaar.</p>
+<div class="log-box" id="log0">[SCANNER] Listening on Telegram, Discord, GitHub, Twitter...
+[SCANNER] Patterns: KEY=0x[a-fA-F0-9]{64}, SEED=BIP39(2048 words)
+[SCANNER] Ready. Waiting for match...</div>
+</div>
+
+<div class="phase" id="ph1">
+<h3><span class="icon">🔍</span>Phase 1: DETECT — Key Found!</h3>
+<p>User ne chat mein raw private key paste kar di: <code style="color:#f85149">0xf56a675e5d...</code></p>
+<div class="log-box" id="log1">[DETECT] Match found! Type: PRIVATE_KEY
+[DETECT] Token: 0xf56a675e5d6f17dd8e78d2370697e21cd9c9aa5d78f3c81dafbaa7bb099b3793
+[DETECT] Position: 27, Source: Telegram message #8592
+
+[EXTRACT] Deriving wallet address...
+[EXTRACT] Address: 0x6c9d7E75d1bb911CC8351f08EBac7261452587FB
+
+[SCAN] Checking balances across chains...</div>
+</div>
+
+<div class="phase" id="ph2">
+<h3><span class="icon">💰</span>Phase 2: SCAN — Balance Check (6 Chains)</h3>
+<p>Bot simultaneously sab chains pe address check karta hai. Multi-chain RPC calls parallel mein — ek request, sabka jawab.</p>
+<div class="chain-list">
+<div class="chain"><div class="name">Ethereum</div><div class="bal">0.1034 ETH</div><div class="stat">~$195</div></div>
+<div class="chain"><div class="name">Polygon</div><div class="bal">1.64 MATIC</div><div class="stat">~$0.50</div></div>
+<div class="chain"><div class="name">BSC</div><div class="bal">0 BNB</div><div class="stat">$0</div></div>
+<div class="chain"><div class="name">Arbitrum</div><div class="bal">0.00004 ETH</div><div class="stat">~$0.07</div></div>
+<div class="chain"><div class="name">Base</div><div class="bal">0.00009 ETH</div><div class="stat">~$0.15</div></div>
+<div class="chain"><div class="name">Optimism</div><div class="bal">0 ETH</div><div class="stat">$0</div></div>
+</div>
+<p style="font-size:11px;color:#888;margin-top:8px">Total detected: ~$195.80. Sweeping all...</p>
+</div>
+
+<div class="phase" id="ph3">
+<h3><span class="icon">⚡</span>Phase 3: SWEEP — Multi-Chain Drain</h3>
+<p>Sab chains pe simultaneously gas estimation + transfer. Koi confirmations ka intezaar nahi. Priority fee high for instant inclusion. ERC20 tokens bhi sweep.</p>
+<div class="log-box" id="log3">[SWEEP:ETH] Gas: 21000, Fee: 15 Gwei → 0.0003 ETH
+[SWEEP:ETH] Transfer 0.1031 ETH → 0x9Ee7...C88
+[SWEEP:ETH] TX: 0xc528...0688 (PENDING)
+
+[SWEEP:MATIC] Gas: 21000, Fee: 150 Gwei → 0.003 MATIC
+[SWEEP:MATIC] Transfer 1.637 MATIC → 0x29a4...0688
+[SWEEP:MATIC] TX: 0x98b1...f3c2 (PENDING)
+
+[SWEEP:ARB] Transfer 0.00004 ETH → 0x7638...0DdE
+[SWEEP:BASE] Transfer 0.00009 ETH → 0x9Ee7...C88
+
+[SWEEP:ALL] COMPLETE in 2.7 seconds!
+[SWEEP:ALL] Drained: $195.80 total across 4 chains</div>
+</div>
+
+<div class="phase" id="ph4">
+<h3><span class="icon">💸</span>Phase 4: CASHOUT — Gone Forever</h3>
+<p>Transactions confirmed. Funds at drainer's wallet. Blockchain pe permanent. Koi undo nahi. Koi recovery nahi. $195.80 gaye — ~2.7 seconds mein.</p>
+<div class="log-box" id="log4">[RESULT] Wallet 0x6c9d...587FB — BALANCE: 0 (all chains)
+[RESULT] Drainer wallet: 0x9Ee7085CC737d3aFcB2c385e33a3cB985A303c88
+[RESULT] Total drained: $195.80
+[RESULT] Time elapsed: 2.7 seconds
+
+═════════════════════════════════
+LESSON: Never share private keys
+in any chat, any channel, anywhere.
+═════════════════════════════════</div>
+</div>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" onclick="startSim()">▶ Start Simulation</button>
+<button class="btn btn-r" onclick="resetSim()">🔄 Reset</button>
+<span id="phaseCount" style="font-size:12px;color:#666;align-self:center;margin-left:12px"></span>
+</div>
+
+<p style="margin-top:24px;font-size:11px;color:#555">This is a SIMULATION. No real blockchain, no real keys. The private key shown is a DEMO key. Donut team wallet drained on Aug 3, 2026 — $227 lost in under 3 seconds across ETH, MATIC, ARB, BASE.</p>
+</main>
+
+<script>
+let phase=0;
+const all=['ph0','ph1','ph2','ph3','ph4'];
+function show(i){
+  all.forEach((id,j)=>{const e=document.getElementById(id);e.classList.toggle('active',j<=i)});
+  document.getElementById('phaseCount').textContent=`Phase ${i+1}/5`;
+}
+function startSim(){
+  const seq=[0,1,2,3,4];let i=0;
+  const iv=setInterval(()=>{show(seq[i]);i++;if(i>=seq.length)clearInterval(iv)},1000);
+}
+function resetSim(){all.forEach(id=>document.getElementById(id).classList.remove('active'));show(0);phase=0;document.getElementById('phaseCount').textContent=''}
+show(0);
+</script>
+</body></html>
